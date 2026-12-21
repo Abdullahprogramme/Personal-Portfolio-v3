@@ -95,8 +95,8 @@ export default function TestimonialStack() {
                   scale,
                   opacity,
                   zIndex,
-                  boxShadow: isFront ? "8px 8px 0px #E8FF00" : "0px 0px 0px transparent",
-                  borderColor: isFront ? "#E8FF00" : "#222222"
+                  boxShadow: isFront ? "8px 8px 0px var(--accent)" : "0px 0px 0px transparent",
+                  borderColor: isFront ? "var(--accent)" : "var(--border-default)"
                 }}
                 exit={{
                   x: -200,
@@ -117,8 +117,8 @@ export default function TestimonialStack() {
                   position: "absolute",
                   width: "100%",
                   height: "100%",
-                  backgroundColor: isFront ? "#111111" : "#0F0F0F",
-                  border: "2px solid #222222",
+                  backgroundColor: isFront ? "var(--bg-surface)" : "var(--bg-surface-deep)",
+                  border: "2px solid var(--border-default)",
                   padding: "clamp(32px, 5vw, 48px)",
                   display: "flex",
                   flexDirection: "column",
@@ -128,25 +128,25 @@ export default function TestimonialStack() {
                 whileTap={isFront ? { cursor: "grabbing" } : {}}
               >
                 {/* Quote Mark */}
-                <div style={{ position: "absolute", top: "24px", left: "32px", fontFamily: "'Space Grotesk', sans-serif", fontSize: "72px", color: "#E8FF00", lineHeight: 1, opacity: 0.5 }}>
+                <div style={{ position: "absolute", top: "24px", left: "32px", fontFamily: "'Space Grotesk', sans-serif", fontSize: "72px", color: "var(--accent)", lineHeight: 1, opacity: 0.5 }}>
                   "
                 </div>
 
                 <div style={{ flexGrow: 1, display: "flex", alignItems: "center", position: "relative", zIndex: 10, marginTop: "24px" }}>
-                  <p style={{ fontFamily: "'Montserrat', sans-serif", fontSize: "clamp(18px, 3vw, 24px)", color: "#F0F0F0", fontStyle: "italic", lineHeight: 1.6, maxWidth: "600px" }}>
+                  <p style={{ fontFamily: "'Montserrat', sans-serif", fontSize: "clamp(18px, 3vw, 24px)", color: "var(--text-primary)", fontStyle: "italic", lineHeight: 1.6, maxWidth: "600px" }}>
                     {testimonial.quote}
                   </p>
                 </div>
 
                 <div style={{ display: "flex", alignItems: "center", gap: "16px", marginTop: "32px", position: "relative", zIndex: 10 }}>
-                  <div style={{ width: "48px", height: "48px", backgroundColor: "#0A0A0A", border: "1px solid #333333", display: "flex", alignItems: "center", justifyContent: "center", color: "#555555", fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700 }}>
+                  <div style={{ width: "48px", height: "48px", backgroundColor: "var(--bg-base)", border: "1px solid var(--border-strong)", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--text-muted)", fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700 }}>
                     {testimonial.author.charAt(0)}
                   </div>
                   <div>
-                    <h4 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: "20px", color: "#F0F0F0", fontWeight: 700 }}>
+                    <h4 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: "20px", color: "var(--text-primary)", fontWeight: 700 }}>
                       {testimonial.author}
                     </h4>
-                    <p style={{ fontFamily: "'Montserrat', sans-serif", fontSize: "14px", color: "#A0A0A0" }}>
+                    <p style={{ fontFamily: "'Montserrat', sans-serif", fontSize: "14px", color: "var(--text-secondary)" }}>
                       {testimonial.role}, {testimonial.company}
                     </p>
                   </div>
@@ -164,15 +164,15 @@ export default function TestimonialStack() {
           style={{
             fontFamily: "'JetBrains Mono', monospace",
             fontSize: "12px",
-            color: "#A0A0A0",
+            color: "var(--text-secondary)",
             background: "none",
             border: "none",
             cursor: "pointer",
             padding: "8px",
             transition: "color 0.2s ease"
           }}
-          onMouseEnter={(e) => e.currentTarget.style.color = "#F0F0F0"}
-          onMouseLeave={(e) => e.currentTarget.style.color = "#A0A0A0"}
+          onMouseEnter={(e) => e.currentTarget.style.color = "var(--text-primary)"}
+          onMouseLeave={(e) => e.currentTarget.style.color = "var(--text-secondary)"}
         >
           PREV
         </button>
@@ -186,7 +186,7 @@ export default function TestimonialStack() {
                 style={{
                   width: "6px",
                   height: "6px",
-                  backgroundColor: isActive ? "#E8FF00" : "#333333",
+                  backgroundColor: isActive ? "var(--accent)" : "var(--border-strong)",
                   transition: "background-color 0.3s ease"
                 }}
               />
@@ -199,15 +199,15 @@ export default function TestimonialStack() {
           style={{
             fontFamily: "'JetBrains Mono', monospace",
             fontSize: "12px",
-            color: "#A0A0A0",
+            color: "var(--text-secondary)",
             background: "none",
             border: "none",
             cursor: "pointer",
             padding: "8px",
             transition: "color 0.2s ease"
           }}
-          onMouseEnter={(e) => e.currentTarget.style.color = "#F0F0F0"}
-          onMouseLeave={(e) => e.currentTarget.style.color = "#A0A0A0"}
+          onMouseEnter={(e) => e.currentTarget.style.color = "var(--text-primary)"}
+          onMouseLeave={(e) => e.currentTarget.style.color = "var(--text-secondary)"}
         >
           NEXT
         </button>

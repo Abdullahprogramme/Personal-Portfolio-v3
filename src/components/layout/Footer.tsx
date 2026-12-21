@@ -2,6 +2,8 @@ import { useState, useEffect } from "react";
 import { motion } from "motion/react";
 import { FiGithub, FiLinkedin, FiInstagram, FiFacebook, FiArrowUp } from "react-icons/fi";
 import { GiBrain } from "react-icons/gi";
+import { scrollToTarget } from "../../lib/lenis";
+import { EASE_EXPO, VIEWPORT_ONCE } from "../ui/ScrollPrimitives";
 
 /**
  * Footer.tsx
@@ -41,23 +43,22 @@ export default function Footer() {
   }, []);
 
   const handleScrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    scrollToTarget(0, { offset: 0, duration: 1.4 });
   };
 
   const handleNavClick = (href: string) => {
-    const el = document.querySelector(href);
-    if (el) el.scrollIntoView({ behavior: "smooth" });
+    scrollToTarget(href, { offset: -56, duration: 1.25 });
   };
 
   return (
     <motion.footer
-      initial={{ opacity: 0, y: 30 }}
+      initial={{ opacity: 0, y: 36 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.6 }}
+      viewport={VIEWPORT_ONCE}
+      transition={{ duration: 0.8, ease: EASE_EXPO }}
       style={{
-        backgroundColor: "#0A0A0A",
-        borderTop: "1px solid #222222",
+        backgroundColor: "var(--bg-base)",
+        borderTop: "1px solid var(--border-default)",
       }}
     >
       <div
@@ -93,19 +94,19 @@ export default function Footer() {
                 fontFamily: "'JetBrains Mono', monospace",
                 fontSize: "20px",
                 fontWeight: 700,
-                color: "#F0F0F0",
+                color: "var(--text-primary)",
                 textDecoration: "none",
                 display: "inline-block",
                 marginBottom: "12px",
               }}
             >
-              AT<span style={{ color: "#E8FF00" }}>.</span>
+              AT<span style={{ color: "var(--accent)" }}>.</span>
             </a>
             <p
               style={{
                 fontSize: "13px",
                 lineHeight: 1.7,
-                color: "#555555",
+                color: "var(--text-muted)",
                 fontFamily: "'Montserrat', sans-serif",
                 maxWidth: "240px",
                 margin: 0,
@@ -129,14 +130,14 @@ export default function Footer() {
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    color: "#555555",
-                    border: "1px solid #222222",
+                    color: "var(--text-muted)",
+                    border: "1px solid var(--border-default)",
                     textDecoration: "none",
                     transition: "color 0.2s, border-color 0.2s",
                   }}
                   whileHover={{
-                    borderColor: "#E8FF00",
-                    color: "#F0F0F0",
+                    borderColor: "var(--accent)",
+                    color: "var(--text-primary)",
                     y: -2,
                   }}
                   whileTap={{ scale: 0.9 }}
@@ -160,7 +161,7 @@ export default function Footer() {
                 fontSize: "11px",
                 textTransform: "uppercase",
                 letterSpacing: "0.2em",
-                color: "#E8FF00",
+                color: "var(--accent)",
                 marginBottom: "16px",
               }}
             >
@@ -179,16 +180,16 @@ export default function Footer() {
                     fontSize: "13px",
                     textTransform: "uppercase",
                     letterSpacing: "0.1em",
-                    color: "#555555",
+                    color: "var(--text-muted)",
                     fontFamily: "'Montserrat', sans-serif",
                     textDecoration: "none",
                     transition: "color 0.2s",
                   }}
                   onMouseEnter={(e) => {
-                    (e.currentTarget as HTMLElement).style.color = "#F0F0F0";
+                    (e.currentTarget as HTMLElement).style.color = "var(--text-primary)";
                   }}
                   onMouseLeave={(e) => {
-                    (e.currentTarget as HTMLElement).style.color = "#555555";
+                    (e.currentTarget as HTMLElement).style.color = "var(--text-muted)";
                   }}
                 >
                   {link.label}
@@ -210,7 +211,7 @@ export default function Footer() {
                 fontSize: "11px",
                 textTransform: "uppercase",
                 letterSpacing: "0.2em",
-                color: "#E8FF00",
+                color: "var(--accent)",
                 marginBottom: "16px",
               }}
             >
@@ -225,7 +226,7 @@ export default function Footer() {
                   style={{
                     width: "8px",
                     height: "8px",
-                    backgroundColor: "#39FF14",
+                    backgroundColor: "var(--success)",
                     borderRadius: "50%",
                     flexShrink: 0,
                   }}
@@ -233,7 +234,7 @@ export default function Footer() {
                 <span
                   style={{
                     fontSize: "13px",
-                    color: "#A0A0A0",
+                    color: "var(--text-secondary)",
                     fontFamily: "'Montserrat', sans-serif",
                   }}
                 >
@@ -246,7 +247,7 @@ export default function Footer() {
                 <span
                   style={{
                     fontSize: "10px",
-                    color: "#555555",
+                    color: "var(--text-muted)",
                     fontFamily: "'JetBrains Mono', monospace",
                     textTransform: "uppercase",
                     letterSpacing: "0.15em",
@@ -257,7 +258,7 @@ export default function Footer() {
                 <span
                   style={{
                     fontSize: "13px",
-                    color: "#A0A0A0",
+                    color: "var(--text-secondary)",
                     fontFamily: "'Montserrat', sans-serif",
                   }}
                 >
@@ -270,7 +271,7 @@ export default function Footer() {
                 <span
                   style={{
                     fontSize: "10px",
-                    color: "#555555",
+                    color: "var(--text-muted)",
                     fontFamily: "'JetBrains Mono', monospace",
                     textTransform: "uppercase",
                     letterSpacing: "0.15em",
@@ -281,7 +282,7 @@ export default function Footer() {
                 <span
                   style={{
                     fontSize: "13px",
-                    color: "#A0A0A0",
+                    color: "var(--text-secondary)",
                     fontFamily: "'Montserrat', sans-serif",
                   }}
                 >
@@ -311,7 +312,7 @@ export default function Footer() {
                   fontSize: "11px",
                   textTransform: "uppercase",
                   letterSpacing: "0.2em",
-                  color: "#E8FF00",
+                  color: "var(--accent)",
                   marginBottom: "16px",
                   textAlign: isTablet ? "left" : "right",
                 }}
@@ -321,20 +322,20 @@ export default function Footer() {
               <div style={{ textAlign: isTablet ? "left" : "right" }}>
                 <a
                   href="mailto:abdtariq78@gmail.com"
-                  className="relative pb-1 after:absolute after:bottom-0 after:left-0 after:w-3/4 after:h-[1px] after:bg-[#555555] hover:after:bg-[#E8FF00] after:transition-colors after:duration-200"
+                  className="relative pb-1 after:absolute after:bottom-0 after:left-0 after:w-3/4 after:h-[1px] after:bg-[var(--text-muted)] hover:after:bg-[var(--accent)] after:transition-colors after:duration-200"
                   style={{
                     fontSize: "13px",
-                    color: "#555555",
+                    color: "var(--text-muted)",
                     fontFamily: "'Montserrat', sans-serif",
                     textDecoration: "none",
                     display: "inline-block",
                     transition: "color 0.2s",
                   }}
                   onMouseEnter={(e) => {
-                    (e.currentTarget as HTMLElement).style.color = "#E8FF00";
+                    (e.currentTarget as HTMLElement).style.color = "var(--accent)";
                   }}
                   onMouseLeave={(e) => {
-                    (e.currentTarget as HTMLElement).style.color = "#555555";
+                    (e.currentTarget as HTMLElement).style.color = "var(--text-muted)";
                   }}
                 >
                   abdtariq78@gmail.com
@@ -344,7 +345,7 @@ export default function Footer() {
 
             <motion.button
               onClick={handleScrollToTop}
-              whileHover={{ y: -3, borderColor: "#E8FF00" }}
+              whileHover={{ y: -3, borderColor: "var(--accent)" }}
               whileTap={{ scale: 0.95 }}
               style={{
                 marginTop: "24px",
@@ -352,10 +353,10 @@ export default function Footer() {
                 alignItems: "center",
                 gap: "8px",
                 padding: "10px 20px",
-                color: "#A0A0A0",
+                color: "var(--text-secondary)",
                 fontFamily: "'JetBrains Mono', monospace",
                 fontSize: "11px",
-                border: "1px solid #222222",
+                border: "1px solid var(--border-default)",
                 background: "none",
                 cursor: "pointer",
                 letterSpacing: "0.15em",
@@ -363,10 +364,10 @@ export default function Footer() {
                 transition: "color 0.2s, border-color 0.2s",
               }}
               onMouseEnter={(e) => {
-                (e.currentTarget as HTMLElement).style.color = "#E8FF00";
+                (e.currentTarget as HTMLElement).style.color = "var(--accent)";
               }}
               onMouseLeave={(e) => {
-                (e.currentTarget as HTMLElement).style.color = "#A0A0A0";
+                (e.currentTarget as HTMLElement).style.color = "var(--text-secondary)";
               }}
             >
               BACK TO TOP
@@ -378,7 +379,7 @@ export default function Footer() {
         {/* ── Bottom Bar ── */}
         <div
           style={{
-            borderTop: "1px solid #1A1A1A",
+            borderTop: "1px solid var(--bg-elevated)",
             padding: isMobile ? "16px 0" : "20px 0",
             display: "flex",
             flexDirection: isMobile ? "column" : "row",
@@ -390,7 +391,7 @@ export default function Footer() {
           <p
             style={{
               fontSize: "14px",
-              color: "#E8FF00",
+              color: "var(--accent)",
               fontFamily: "'Montserrat', sans-serif",
               margin: 0,
             }}
@@ -400,7 +401,7 @@ export default function Footer() {
           <p className="flex items-center gap-2"
             style={{
               fontSize: "14px",
-              color: "#E8FF00",
+              color: "var(--accent)",
               fontFamily: "'JetBrains Mono', monospace",
               margin: 0,
             }}

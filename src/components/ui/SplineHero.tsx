@@ -31,7 +31,7 @@ export default function SplineHero({
         fallback={
           <div
             className="w-full h-full flex items-center justify-center"
-            style={{ backgroundColor: "#0A0A0A" }}
+            style={{ backgroundColor: "var(--bg-base)" }}
           >
             {/* Minimal loading indicator */}
             <div className="flex gap-1.5">
@@ -39,7 +39,7 @@ export default function SplineHero({
                 <motion.div
                   key={i}
                   className="w-2 h-2"
-                  style={{ backgroundColor: "#E8FF00" }}
+                  style={{ backgroundColor: "var(--accent)" }}
                   animate={{ scale: [0.5, 1, 0.5] }}
                   transition={{
                     duration: 0.8,

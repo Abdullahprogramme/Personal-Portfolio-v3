@@ -6,6 +6,8 @@
  */
 
 import "../styles/globals.css";
+import SmoothScroll from "../components/layout/SmoothScroll.tsx";
+import CustomCursor from "../components/ui/CustomCursor.tsx";
 
 interface Props {
   title?: string;
@@ -58,6 +60,8 @@ const canonicalURL = new URL(
   </head>
 
   <body>
+    <SmoothScroll client:load />
+    <CustomCursor client:load />
     <div style="overflow-x: clip; width: 100%; position: relative;">
       <slot />
     </div>

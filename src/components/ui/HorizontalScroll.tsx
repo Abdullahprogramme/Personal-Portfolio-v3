@@ -66,7 +66,7 @@ const HorizontalScroll = forwardRef<HorizontalScrollHandle, HorizontalScrollProp
     }));
 
     return (
-      <div style={{ position: "relative" }}>
+      <div style={{ position: "relative" }} data-lenis-prevent-touch>
         <motion.div 
           ref={containerRef} 
           style={{ overflow: "hidden", cursor: "grab" }} 
@@ -83,14 +83,14 @@ const HorizontalScroll = forwardRef<HorizontalScrollHandle, HorizontalScrollProp
         </motion.div>
         
         {showProgress && scrollableWidth > 0 && (
-          <div style={{ marginTop: "32px", height: "3px", backgroundColor: "#222222", position: "relative", overflow: "hidden" }}>
+          <div style={{ marginTop: "32px", height: "3px", backgroundColor: "var(--border-default)", position: "relative", overflow: "hidden" }}>
             <motion.div
               style={{
                 position: "absolute",
                 top: 0,
                 left: 0,
                 bottom: 0,
-                backgroundColor: "#E8FF00",
+                backgroundColor: "var(--accent)",
                 scaleX: progress,
                 transformOrigin: "left",
                 width: "100%",

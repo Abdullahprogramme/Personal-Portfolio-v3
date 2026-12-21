@@ -1,9 +1,11 @@
-import { motion, useMotionValue, useTransform } from "motion/react";
-import { useEffect, useState } from "react";
+import { motion, useMotionValue, useSpring, useScroll, useTransform } from "motion/react";
+import { useEffect, useRef } from "react";
 import { FiGithub, FiLinkedin, FiInstagram, FiFacebook, FiArrowRight } from "react-icons/fi";
 import { HiOutlineChevronDown } from "react-icons/hi";
 import TypewriterHeadline from "../ui/TypewriterHeadline";
 import AnimatedHeroBackground from "../ui/AnimatedHeroBackground";
+import { scrollToTarget } from "../../lib/lenis";
+import { EASE_EXPO } from "../ui/ScrollPrimitives";
 
 /**
  * HeroSection.tsx
@@ -26,9 +28,9 @@ const SOCIAL_LINKS = [
 ];
 
 const enterVariant = (delay: number) => ({
-  initial: { opacity: 0, y: 40 },
+  initial: { opacity: 0, y: 36 },
   animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.6, delay, ease: [0.25, 0.1, 0.25, 1] as const },
+  transition: { duration: 0.85, delay, ease: EASE_EXPO },
 });
 
 /**
@@ -56,7 +58,7 @@ function AnimatedLine({
         left,
         width,
         height: "1px",
-        backgroundColor: "#E8FF00",
+        backgroundColor: "var(--accent)",
         opacity: 0.12,
         transformOrigin: "left center",
         zIndex: 5,
@@ -110,8 +112,8 @@ function FloatingBracket({
         style={{
           width: "100%",
           height: "100%",
-          borderTop: "2px solid #E8FF00",
-          borderRight: "2px solid #E8FF00",
+          borderTop: "2px solid var(--accent)",
+          borderRight: "2px solid var(--accent)",
         }}
       />
     </motion.div>
@@ -119,43 +121,80 @@ function FloatingBracket({
 }
 
 export default function HeroSection() {
-  const [mouseX, setMouseX] = useState(0);
-  const [mouseY, setMouseY] = useState(0);
+  const heroRef = useRef<HTMLElement>(null);
 
-  // Track mouse for subtle parallax
+  // Zero-rerender spring mouse parallax
+  const rawMouseX = useMotionValue(0);
+  const rawMouseY = useMotionValue(0);
+  const mouseX = useSpring(rawMouseX, { stiffness: 70, damping: 20, mass: 0.6 });
+  const mouseY = useSpring(rawMouseY, { stiffness: 70, damping: 20, mass: 0.6 });
+
   useEffect(() => {
     const handleMouse = (e: MouseEvent) => {
-      setMouseX((e.clientX / window.innerWidth - 0.5) * 2);
-      setMouseY((e.clientY / window.innerHeight - 0.5) * 2);
+      rawMouseX.set(((e.clientX / window.innerWidth) - 0.5) * -14);
+      rawMouseY.set(((e.clientY / window.innerHeight) - 0.5) * -10);
     };
     window.addEventListener("mousemove", handleMouse, { passive: true });
     return () => window.removeEventListener("mousemove", handleMouse);
-  }, []);
+  }, [rawMouseX, rawMouseY]);
+
+  // Lenis-synced scroll choreography as you exit the hero
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+
+  const bgY = useTransform(scrollYProgress, [0, 1], ["0%", "22%"]);
+  const bgScale = useTransform(scrollYProgress, [0, 1], [1, 1.14]);
+  const bgOpacity = useTransform(scrollYProgress, [0, 0.9], [1, 0.2]);
+
+  const contentY = useTransform(scrollYProgress, [0, 1], ["0%", "14%"]);
+  const contentOpacity = useTransform(scrollYProgress, [0, 0.78], [1, 0]);
+  const contentScale = useTransform(scrollYProgress, [0, 1], [1, 0.95]);
+
+  // Signature opposing horizontal display-type drift
+  const firstNameX = useTransform(scrollYProgress, [0, 1], [0, 56]);
+  const lastNameX = useTransform(scrollYProgress, [0, 1], [0, -56]);
+
+  const bracketTopY = useTransform(scrollYProgress, [0, 1], [0, -70]);
+  const bracketBottomY = useTransform(scrollYProgress, [0, 1], [0, 70]);
+  const indicatorOpacity = useTransform(scrollYProgress, [0, 0.22], [1, 0]);
 
   const handleScrollToWork = () => {
-    const el = document.getElementById("work");
-    if (el) el.scrollIntoView({ behavior: "smooth" });
+    scrollToTarget("#work", { offset: -56, duration: 1.35 });
   };
 
   const handleScrollDown = () => {
-    const el = document.getElementById("about");
-    if (el) el.scrollIntoView({ behavior: "smooth" });
+    scrollToTarget("#about", { offset: -56, duration: 1.2 });
   };
 
   return (
     <section
       id="hero"
+      ref={heroRef}
       className="relative overflow-hidden"
       style={{
-        backgroundColor: "#0A0A0A",
+        backgroundColor: "var(--bg-base)",
         minHeight: "100svh",
         display: "flex",
         alignItems: "center",
         paddingBottom: "72px",
       }}
     >
-      {/* Animated geometric background */}
-      <AnimatedHeroBackground />
+      {/* Animated geometric background with scroll depth parallax */}
+      <motion.div
+        style={{
+          position: "absolute",
+          inset: 0,
+          y: bgY,
+          scale: bgScale,
+          opacity: bgOpacity,
+          willChange: "transform, opacity",
+          zIndex: 0,
+        }}
+      >
+        <AnimatedHeroBackground />
+      </motion.div>
 
       {/* ── Decorative animated accent lines ── */}
       <AnimatedLine delay={1.2} width="clamp(80px, 15vw, 200px)" top="18%" left="0" />
@@ -172,7 +211,7 @@ export default function HeroSection() {
           right: 0,
           width: "clamp(60px, 10vw, 150px)",
           height: "1px",
-          backgroundColor: "#E8FF00",
+          backgroundColor: "var(--accent)",
           opacity: 0.08,
           transformOrigin: "right center",
           zIndex: 5,
@@ -180,9 +219,13 @@ export default function HeroSection() {
         }}
       />
 
-      {/* ── Floating decorative brackets ── */}
-      <FloatingBracket delay={1.4} top="12%" right="8%" rotate={0} />
-      <FloatingBracket delay={1.7} bottom="15%" left="5%" rotate={180} />
+      {/* ── Floating decorative brackets with scroll parallax ── */}
+      <motion.div style={{ position: "absolute", inset: 0, y: bracketTopY, pointerEvents: "none", zIndex: 5, willChange: "transform" }}>
+        <FloatingBracket delay={1.4} top="12%" right="8%" rotate={0} />
+      </motion.div>
+      <motion.div style={{ position: "absolute", inset: 0, y: bracketBottomY, pointerEvents: "none", zIndex: 5, willChange: "transform" }}>
+        <FloatingBracket delay={1.7} bottom="15%" left="5%" rotate={180} />
+      </motion.div>
 
       {/* ── Animated vertical line (left edge) ── */}
       <motion.div
@@ -211,20 +254,15 @@ export default function HeroSection() {
             left: "-3px",
             width: "7px",
             height: "7px",
-            backgroundColor: "#E8FF00",
+            backgroundColor: "var(--accent)",
             opacity: 0.3,
           }}
         />
       </motion.div>
 
-      {/* Content container — subtle parallax on mouse move */}
+      {/* Content container — zero-rerender mouse parallax + scroll exit choreography */}
       <motion.div
         className="relative w-full"
-        animate={{
-          x: mouseX * -4,
-          y: mouseY * -3,
-        }}
-        transition={{ type: "tween", duration: 0.6, ease: "easeOut" }}
         style={{
           zIndex: 10,
           maxWidth: "1200px",
@@ -234,9 +272,22 @@ export default function HeroSection() {
           paddingRight: "clamp(20px, 5vw, 48px)",
           paddingTop: "100px",
           paddingBottom: "120px",
+          x: mouseX,
+          y: contentY,
+          scale: contentScale,
+          opacity: contentOpacity,
+          willChange: "transform, opacity",
         }}
       >
-        <div style={{ display: "flex", flexDirection: "column", gap: "20px", maxWidth: "640px" }}>
+        <motion.div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: "20px",
+            maxWidth: "640px",
+            y: mouseY,
+          }}
+        >
 
           {/* Section label — with line drawing animation */}
           <motion.div {...enterVariant(0.1)}>
@@ -249,7 +300,7 @@ export default function HeroSection() {
                 fontSize: "11px",
                 textTransform: "uppercase",
                 letterSpacing: "0.2em",
-                color: "#555555",
+                color: "var(--text-muted)",
               }}
             >
               <motion.span
@@ -259,16 +310,16 @@ export default function HeroSection() {
                 style={{
                   height: "1px",
                   display: "inline-block",
-                  backgroundColor: "#E8FF00",
+                  backgroundColor: "var(--accent)",
                   overflow: "hidden",
                 }}
               />
-              <span style={{ color: "#E8FF00" }}>00</span> / HELLO
+              <span style={{ color: "var(--accent)" }}>00</span> / HELLO
             </span>
           </motion.div>
 
-          {/* Name — Line 1 with character stagger */}
-          <motion.div {...enterVariant(0.2)}>
+          {/* Name — Line 1 with masked character stagger + opposing scroll drift */}
+          <motion.div style={{ x: firstNameX, overflow: "hidden", willChange: "transform" }}>
             <h1
               style={{
                 fontFamily: "'Space Grotesk', sans-serif",
@@ -276,7 +327,7 @@ export default function HeroSection() {
                 fontSize: "clamp(36px, 10vw, 96px)",
                 lineHeight: 0.95,
                 letterSpacing: "-0.02em",
-                color: "#F0F0F0",
+                color: "var(--text-primary)",
                 margin: 0,
                 display: "flex",
               }}
@@ -284,13 +335,14 @@ export default function HeroSection() {
               {"ABDULLAH".split("").map((char, i) => (
                 <motion.span
                   key={`a-${i}`}
-                  initial={{ opacity: 0, y: 30 }}
-                  animate={{ opacity: 1, y: 0 }}
+                  initial={{ opacity: 0, y: "108%" }}
+                  animate={{ opacity: 1, y: "0%" }}
                   transition={{
-                    duration: 0.4,
-                    delay: 0.25 + i * 0.04,
-                    ease: [0.25, 0.1, 0.25, 1],
+                    duration: 0.85,
+                    delay: 0.16 + i * 0.04,
+                    ease: EASE_EXPO,
                   }}
+                  style={{ display: "inline-block", willChange: "transform, opacity" }}
                 >
                   {char}
                 </motion.span>
@@ -298,53 +350,55 @@ export default function HeroSection() {
             </h1>
           </motion.div>
 
-          {/* Name — Line 2 with character stagger + glow pulse */}
+          {/* Name — Line 2 with masked character stagger + opposing scroll drift */}
           <motion.div
-            {...enterVariant(0.3)}
-            style={{ marginTop: "-8px", position: "relative" }}
+            style={{ marginTop: "-8px", position: "relative", x: lastNameX, willChange: "transform" }}
           >
-            <h1
-              style={{
-                fontFamily: "'Space Grotesk', sans-serif",
-                fontWeight: 700,
-                fontSize: "clamp(36px, 10vw, 96px)",
-                lineHeight: 0.95,
-                letterSpacing: "-0.02em",
-                color: "#E8FF00",
-                margin: 0,
-                display: "flex",
-                position: "relative",
-              }}
-            >
-              {"TARIQ".split("").map((char, i) => (
-                <motion.span
-                  key={`t-${i}`}
-                  initial={{ opacity: 0, y: 30 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{
-                    duration: 0.4,
-                    delay: 0.35 + i * 0.05,
-                    ease: [0.25, 0.1, 0.25, 1],
-                  }}
-                >
-                  {char}
-                </motion.span>
-              ))}
-            </h1>
+            <div style={{ overflow: "hidden" }}>
+              <h1
+                style={{
+                  fontFamily: "'Space Grotesk', sans-serif",
+                  fontWeight: 700,
+                  fontSize: "clamp(36px, 10vw, 96px)",
+                  lineHeight: 0.95,
+                  letterSpacing: "-0.02em",
+                  color: "var(--accent)",
+                  margin: 0,
+                  display: "flex",
+                  position: "relative",
+                }}
+              >
+                {"TARIQ".split("").map((char, i) => (
+                  <motion.span
+                    key={`t-${i}`}
+                    initial={{ opacity: 0, y: "108%" }}
+                    animate={{ opacity: 1, y: "0%" }}
+                    transition={{
+                      duration: 0.9,
+                      delay: 0.28 + i * 0.05,
+                      ease: EASE_EXPO,
+                    }}
+                    style={{ display: "inline-block", willChange: "transform, opacity" }}
+                  >
+                    {char}
+                  </motion.span>
+                ))}
+              </h1>
+            </div>
             {/* Glow underline on TARIQ */}
             <motion.div
               initial={{ scaleX: 0 }}
               animate={{ scaleX: 1 }}
-              transition={{ duration: 0.8, delay: 0.6, ease: [0.25, 0.1, 0.25, 1] }}
+              transition={{ duration: 1.0, delay: 0.65, ease: EASE_EXPO }}
               style={{
                 position: "absolute",
                 bottom: "-4px",
                 left: 0,
                 width: "100%",
                 height: "3px",
-                background: "linear-gradient(90deg, #E8FF00 0%, transparent 100%)",
+                background: "linear-gradient(90deg, var(--accent) 0%, transparent 100%)",
                 transformOrigin: "left",
-                opacity: 0.4,
+                opacity: 0.45,
               }}
             />
           </motion.div>
@@ -354,14 +408,14 @@ export default function HeroSection() {
             {...enterVariant(0.4)}
             style={{
               marginTop: "8px",
-              backgroundColor: "#111111",
+              backgroundColor: "var(--bg-surface)",
               border: "1px solid rgba(232, 255, 0, 0.15)",
               borderRadius: "6px",
               padding: "10px 14px",
               fontFamily: "'JetBrains Mono', monospace",
               fontSize: "clamp(12px, 1.8vw, 14px)",
               lineHeight: 1.4,
-              color: "#888888",
+              color: "var(--text-secondary)",
               boxShadow: "0 10px 25px rgba(0, 0, 0, 0.4)",
               position: "relative",
               overflow: "hidden",
@@ -373,21 +427,21 @@ export default function HeroSection() {
             }}
           >
             {/* Minimal glowing status indicator */}
-            <div style={{ width: "6px", height: "6px", borderRadius: "50%", backgroundColor: "#E8FF00", opacity: 0.7 }} />
+            <div style={{ width: "6px", height: "6px", borderRadius: "50%", backgroundColor: "var(--accent)", opacity: 0.7 }} />
             
             {/* One-liner Code Representation */}
             <div style={{ whiteSpace: "nowrap" }}>
-              <span style={{ color: "#E8FF00", opacity: 0.8 }}>const</span> <span style={{ color: "#F0F0F0" }}>role</span> = <span style={{ color: "#98C379" }}>"</span>
+              <span style={{ color: "var(--accent)", opacity: 0.8 }}>const</span> <span style={{ color: "var(--text-primary)" }}>role</span> = <span style={{ color: "var(--success)" }}>"</span>
               <span style={{ display: "inline-flex", fontWeight: 600 }}>
                 <TypewriterHeadline
                   strings={ROLES}
                   typingSpeed={60}
                   deleteSpeed={30}
                   pauseAt={2000}
-                  style={{ color: "#E8FF00" }}
+                  style={{ color: "var(--accent)" }}
                 />
               </span>
-              <span style={{ color: "#98C379" }}>"</span>;
+              <span style={{ color: "var(--success)" }}>"</span>;
             </div>
           </motion.div>
 
@@ -395,7 +449,7 @@ export default function HeroSection() {
           <motion.p
             {...enterVariant(0.6)}
             style={{
-              color: "#A0A0A0",
+              color: "var(--text-secondary)",
               fontFamily: "'Montserrat', sans-serif",
               fontSize: "clamp(13px, 2vw, 16px)",
               lineHeight: 1.7,
@@ -423,8 +477,8 @@ export default function HeroSection() {
               whileHover={{ y: -3, scale: 1.02 }}
               whileTap={{ y: 1, scale: 0.98 }}
               style={{
-                backgroundColor: "#E8FF00",
-                color: "#0A0A0A",
+                backgroundColor: "var(--accent)",
+                color: "var(--bg-base)",
                 fontFamily: "'Inter', sans-serif",
                 fontWeight: 700,
                 fontSize: "13px",
@@ -466,18 +520,18 @@ export default function HeroSection() {
 
             <motion.a
               href="https://drive.google.com/file/d/1IW1cE1LsxzGDrsRXFORUnoOcwqZPRugp/view?usp=sharing"
-              whileHover={{ y: -3, borderColor: "#E8FF00" }}
+              whileHover={{ y: -3, borderColor: "var(--accent)" }}
               whileTap={{ y: 1, scale: 0.98 }}
               style={{
                 backgroundColor: "transparent",
-                color: "#F0F0F0",
+                color: "var(--text-primary)",
                 fontFamily: "'Inter', sans-serif",
                 fontWeight: 500,
                 fontSize: "13px",
                 textTransform: "uppercase",
                 letterSpacing: "0.08em",
                 padding: "14px 28px",
-                border: "1px solid #333333",
+                border: "1px solid var(--border-strong)",
                 display: "inline-flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -521,14 +575,14 @@ export default function HeroSection() {
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  color: "#555555",
-                  border: "1px solid #222222",
+                  color: "var(--text-muted)",
+                  border: "1px solid var(--border-default)",
                   textDecoration: "none",
                   transition: "color 0.2s, border-color 0.2s",
                 }}
                 whileHover={{
-                  borderColor: "#E8FF00",
-                  color: "#F0F0F0",
+                  borderColor: "var(--accent)",
+                  color: "var(--text-primary)",
                   y: -2,
                   rotate: [0, -5, 5, 0],
                 }}
@@ -538,55 +592,62 @@ export default function HeroSection() {
               </motion.a>
             ))}
           </motion.div>
-        </div>
+        </motion.div>
       </motion.div>
 
-      {/* ── Scroll Indicator ── */}
-      <motion.button
-        type="button"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.2, duration: 0.5 }}
-        onClick={handleScrollDown}
-        whileHover={{ color: "#E8FF00" }}
+      {/* ── Scroll Indicator — fades out smoothly as you begin scrolling ── */}
+      <motion.div
         style={{
           position: "absolute",
           bottom: "32px",
           left: "50%",
-          transform: "translateX(-50%)",
-          cursor: "pointer",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          gap: "8px",
-          background: "none",
-          border: "none",
-          padding: "12px 20px",
+          x: "-50%",
+          opacity: indicatorOpacity,
           zIndex: 20,
-          color: "#555555",
+          willChange: "opacity",
         }}
-        aria-label="Scroll to next section"
       >
-        <span
+        <motion.button
+          type="button"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 1.05, duration: 0.7, ease: EASE_EXPO }}
+          onClick={handleScrollDown}
+          whileHover={{ color: "var(--accent)" }}
           style={{
-            fontFamily: "'JetBrains Mono', monospace",
-            fontSize: "10px",
-            textTransform: "uppercase",
-            letterSpacing: "0.3em",
-            color: "inherit",
-            pointerEvents: "none",
+            cursor: "pointer",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            gap: "8px",
+            background: "none",
+            border: "none",
+            padding: "12px 20px",
+            color: "var(--text-muted)",
           }}
+          aria-label="Scroll to next section"
         >
-          SCROLL
-        </span>
-        <motion.div
-          animate={{ y: [0, 10, 0] }}
-          transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
-          style={{ pointerEvents: "none" }}
-        >
-          <HiOutlineChevronDown size={18} style={{ color: "inherit" }} />
-        </motion.div>
-      </motion.button>
+          <span
+            style={{
+              fontFamily: "'JetBrains Mono', monospace",
+              fontSize: "10px",
+              textTransform: "uppercase",
+              letterSpacing: "0.3em",
+              color: "inherit",
+              pointerEvents: "none",
+            }}
+          >
+            SCROLL
+          </span>
+          <motion.div
+            animate={{ y: [0, 10, 0] }}
+            transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
+            style={{ pointerEvents: "none" }}
+          >
+            <HiOutlineChevronDown size={18} style={{ color: "inherit" }} />
+          </motion.div>
+        </motion.button>
+      </motion.div>
     </section>
   );
 }

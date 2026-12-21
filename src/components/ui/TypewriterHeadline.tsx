@@ -76,11 +76,11 @@ export default function TypewriterHeadline({
         ...style,
       }}
     >
-      <span style={{ color: "#F0F0F0" }}>{displayText}</span>
+      <span style={{ color: "var(--text-primary)" }}>{displayText}</span>
       <motion.span
         animate={{ opacity: [1, 0, 1] }}
         transition={{ duration: 0.5, repeat: Infinity, ease: "linear" }}
-        style={{ color: "#E8FF00" }}
+        style={{ color: "var(--accent)" }}
       >
         |
       </motion.span>

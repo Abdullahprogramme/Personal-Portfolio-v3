@@ -2,6 +2,7 @@ import { useRef, useEffect, useState } from "react";
 import { motion, useInView, animate } from "motion/react";
 import { ACHIEVEMENTS_DATA, type AchievementItem } from "../../data/achievements";
 import AnimatedLightningBackground from "../ui/AnimatedLightningBackground";
+import { SectionHeading, ScrollRule, VelocitySkew, EASE_EXPO, VIEWPORT_ONCE } from "../ui/ScrollPrimitives";
 
 export default function AchievementsSection() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -12,7 +13,7 @@ export default function AchievementsSection() {
       id="achievements"
       ref={sectionRef}
       style={{
-        backgroundColor: "#0A0A0A",
+        backgroundColor: "var(--bg-base)",
         padding: "clamp(64px, 8vw, 96px) clamp(16px, 5vw, 40px)",
         position: "relative",
         overflow: "hidden",
@@ -20,24 +21,11 @@ export default function AchievementsSection() {
     >
       <AnimatedLightningBackground />
       <div style={{ maxWidth: "1200px", margin: "0 auto", position: "relative", zIndex: 1 }}>
-        {/* Section Label */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.5, ease: "easeOut" }}
-          style={{ marginBottom: "48px" }}
-        >
-          <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "24px" }}>
-            <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "12px", color: "#E8FF00", textTransform: "uppercase", letterSpacing: "0.2em" }}>07</span>
-            <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "12px", color: "#555555", letterSpacing: "0.2em" }}>/</span>
-            <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "12px", color: "#555555", textTransform: "uppercase", letterSpacing: "0.2em" }}>ACHIEVEMENTS</span>
-          </div>
-          <h2 style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: "clamp(28px, 4vw, 36px)", color: "#F0F0F0", lineHeight: 1.1 }}>
-            MILESTONES
-          </h2>
-        </motion.div>
+        <ScrollRule style={{ marginBottom: "48px" }} />
+        <SectionHeading number="07" label="ACHIEVEMENTS" title="MILESTONES" />
 
         {/* Bento Grid */}
+        <VelocitySkew intensity={0.035} maxSkew={1.2}>
         <div style={{ display: "grid", gap: "24px" }} className="bento-grid">
           {ACHIEVEMENTS_DATA.map((item, i) => {
             let className = "bento-item";
@@ -47,10 +35,11 @@ export default function AchievementsSection() {
               <motion.div
                 key={item.id}
                 className={className}
-                initial={{ opacity: 0, y: 30 }}
-                animate={isInView ? { opacity: 1, y: 0 } : {}}
-                transition={{ duration: 0.5, delay: i * 0.07, ease: "easeOut" }}
-                style={{ display: "flex", flexDirection: "column" }}
+                initial={{ opacity: 0, y: 34, clipPath: "inset(0% 0% 14% 0%)" }}
+                whileInView={{ opacity: 1, y: 0, clipPath: "inset(0% 0% 0% 0%)" }}
+                viewport={VIEWPORT_ONCE}
+                transition={{ duration: 0.75, delay: Math.min(i * 0.06, 0.3), ease: EASE_EXPO }}
+                style={{ display: "flex", flexDirection: "column", willChange: "transform, opacity" }}
               >
                 {item.type === "metric" ? (
                   <MetricBox item={item} inView={isInView} />
@@ -61,6 +50,7 @@ export default function AchievementsSection() {
             );
           })}
         </div>
+        </VelocitySkew>
       </div>
 
       <style>{`
@@ -117,8 +107,8 @@ function MetricBox({ item, inView }: { item: AchievementItem; inView: boolean })
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       style={{
-        backgroundColor: "#111111",
-        border: "2px solid #333333",
+        backgroundColor: "var(--bg-surface)",
+        border: "2px solid var(--border-strong)",
         padding: "clamp(24px, 4vw, 32px)",
         display: "flex",
         flexDirection: "column",
@@ -127,14 +117,14 @@ function MetricBox({ item, inView }: { item: AchievementItem; inView: boolean })
         textAlign: "center",
         height: "100%",
         transition: "border-color 0.2s ease, box-shadow 0.2s ease",
-        borderColor: isHovered ? "#E8FF00" : "#333333",
-        boxShadow: isHovered ? "6px 6px 0px #E8FF00" : "6px 6px 0px #333333"
+        borderColor: isHovered ? "var(--accent)" : "var(--border-strong)",
+        boxShadow: isHovered ? "6px 6px 0px var(--accent)" : "6px 6px 0px var(--border-strong)"
       }}
     >
-      <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: "clamp(40px, 5vw, 48px)", fontWeight: 700, color: "#E8FF00", marginBottom: "8px", lineHeight: 1.1 }}>
+      <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: "clamp(40px, 5vw, 48px)", fontWeight: 700, color: "var(--accent)", marginBottom: "8px", lineHeight: 1.1 }}>
         {displayValue || item.metric}
       </div>
-      <div style={{ fontFamily: "'Montserrat', sans-serif", fontSize: "12px", color: "#555555", textTransform: "uppercase", letterSpacing: "0.05em" }}>
+      <div style={{ fontFamily: "'Montserrat', sans-serif", fontSize: "12px", color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
         {item.label}
       </div>
     </motion.div>
@@ -151,9 +141,9 @@ function StandardBox({ item, isLarge }: { item: AchievementItem; isLarge?: boole
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       style={{
-        backgroundColor: "#111111",
+        backgroundColor: "var(--bg-surface)",
         border: "1px solid",
-        borderColor: isHovered ? "#E8FF00" : "#222222",
+        borderColor: isHovered ? "var(--accent)" : "var(--border-default)",
         padding: isLarge ? "clamp(32px, 5vw, 48px)" : "24px",
         display: "flex",
         flexDirection: "column",
@@ -164,7 +154,7 @@ function StandardBox({ item, isLarge }: { item: AchievementItem; isLarge?: boole
     >
       {Icon && (
         <div style={{ position: "absolute", top: isLarge ? "48px" : "24px", right: isLarge ? "48px" : "24px" }}>
-          <Icon size={isLarge ? 24 : 16} color="#555555" />
+          <Icon size={isLarge ? 24 : 16} color="var(--text-muted)" />
         </div>
       )}
       
@@ -173,7 +163,7 @@ function StandardBox({ item, isLarge }: { item: AchievementItem; isLarge?: boole
           fontFamily: "'Space Grotesk', sans-serif", 
           fontSize: isLarge ? "clamp(24px, 3vw, 32px)" : "20px", 
           fontWeight: 700, 
-          color: "#F0F0F0", 
+          color: "var(--text-primary)", 
           marginBottom: "12px", 
           paddingRight: "32px", 
           lineHeight: 1.2 
@@ -183,7 +173,7 @@ function StandardBox({ item, isLarge }: { item: AchievementItem; isLarge?: boole
         <p style={{ 
           fontFamily: "'Montserrat', sans-serif", 
           fontSize: isLarge ? "16px" : "14px", 
-          color: "#A0A0A0", 
+          color: "var(--text-secondary)", 
           lineHeight: 1.6, 
           marginBottom: "24px",
           maxWidth: isLarge ? "80%" : "100%"
@@ -192,7 +182,7 @@ function StandardBox({ item, isLarge }: { item: AchievementItem; isLarge?: boole
         </p>
       </div>
       
-      <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "12px", color: "#555555", marginTop: "auto" }}>
+      <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "12px", color: "var(--text-muted)", marginTop: "auto" }}>
         {item.date}
       </div>
     </motion.div>

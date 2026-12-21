@@ -1,9 +1,10 @@
 import { useRef } from "react";
-import { motion, useInView, type Variants } from "motion/react";
+import { motion, type Variants } from "motion/react";
 import { HiAcademicCap } from "react-icons/hi";
 import { VscMultipleWindows } from "react-icons/vsc";
 import { MdCollections } from "react-icons/md";
 import { GiBrain } from "react-icons/gi";
+import { SectionHeading, ScrollRule, VelocitySkew, EASE_EXPO, VIEWPORT_ONCE } from "../ui/ScrollPrimitives";
 
 const features = [
   {
@@ -29,17 +30,16 @@ const features = [
 ];
 
 const cardVariants: Variants = {
-  hidden: { opacity: 0, scale: 0.8, y: 50, rotateX: 15 },
+  hidden: { opacity: 0, scale: 0.92, y: 44, rotateX: 12 },
   visible: (i: number) => ({
     opacity: 1,
     scale: 1,
     y: 0,
     rotateX: 0,
     transition: {
-      delay: 0.3 + (i * 0.15),
+      delay: Math.min(0.08 + i * 0.08, 0.3),
       duration: 0.8,
-      type: "spring",
-      bounce: 0.4
+      ease: EASE_EXPO,
     }
   }),
   hover: {
@@ -47,7 +47,7 @@ const cardVariants: Variants = {
     y: -4,
     x: -4,
     boxShadow: "8px 8px 0px rgba(232, 255, 0, 1)",
-    borderColor: "#E8FF00",
+    borderColor: "var(--accent)",
     transition: {
       type: "spring",
       stiffness: 400,
@@ -58,73 +58,75 @@ const cardVariants: Variants = {
 
 export default function GithubInfoSection() {
   const sectionRef = useRef<HTMLElement>(null);
-  const isInView = useInView(sectionRef, { once: true, amount: 0.1 });
 
   return (
     <section
       id="github-info"
       ref={sectionRef}
       style={{
-        backgroundColor: "#0A0A0A",
+        backgroundColor: "var(--bg-base)",
         padding: "clamp(64px, 8vw, 96px) clamp(16px, 5vw, 40px)",
         perspective: "1000px" // For 3D transforms
       }}
     >
       <div style={{ maxWidth: "1200px", margin: "0 auto" }}>
+        <ScrollRule style={{ marginBottom: "48px" }} />
         
         {/* Header Content - Left Aligned */}
-        <motion.div
-          initial={{ opacity: 0, x: -50 }}
-          animate={isInView ? { opacity: 1, x: 0 } : {}}
-          transition={{ duration: 0.7, ease: [0.25, 0.1, 0.25, 1] }}
-          style={{ marginBottom: "64px", maxWidth: "800px" }}
+        <SectionHeading
+          number="11"
+          label="ABOUT GITHUB"
+          title="A COLLECTION OF CODE SNIPPETS"
+          marginBottom="64px"
+          maxWidth="800px"
         >
-          <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "24px" }}>
-            <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "12px", color: "#E8FF00", textTransform: "uppercase", letterSpacing: "0.2em" }}>11</span>
-            <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "12px", color: "#555555", letterSpacing: "0.2em" }}>/</span>
-            <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "12px", color: "#555555", textTransform: "uppercase", letterSpacing: "0.2em" }}>ABOUT GITHUB</span>
-          </div>
-          
-          <h2 style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: "clamp(28px, 4vw, 36px)", color: "#F0F0F0", lineHeight: 1.1, marginBottom: "24px" }}>
-            A COLLECTION OF CODE SNIPPETS
-          </h2>
-          
-          <p style={{ fontFamily: "'Montserrat', sans-serif", fontSize: "16px", color: "#A0A0A0", lineHeight: 1.8, marginBottom: "32px" }}>
+          <motion.p
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={VIEWPORT_ONCE}
+            transition={{ duration: 0.72, delay: 0.16, ease: EASE_EXPO }}
+            style={{ fontFamily: "'Montserrat', sans-serif", fontSize: "16px", color: "var(--text-secondary)", lineHeight: 1.8, marginBottom: "32px", marginTop: "24px" }}
+          >
             Here you will find a collection of code snippets that I have written overtime my own journey of learning programming. Much of these code snippets were written when I was learning programming and I have tried to keep them as simple as possible so that beginners can understand them easily. Hope you find them helpful. Happy coding!
-          </p>
+          </motion.p>
 
-          <a
+          <motion.a
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={VIEWPORT_ONCE}
+            transition={{ duration: 0.65, delay: 0.24, ease: EASE_EXPO }}
             href="https://github.com/Abdullahprogramme"
             target="_blank"
             rel="noreferrer"
             style={{
               fontFamily: "'JetBrains Mono', monospace",
               fontSize: "14px",
-              color: "#111111",
-              backgroundColor: "#E8FF00",
+              color: "var(--bg-surface)",
+              backgroundColor: "var(--accent)",
               padding: "16px 32px",
               textDecoration: "none",
               fontWeight: 600,
               display: "inline-flex",
               alignItems: "center",
               justifyContent: "center",
-              border: "1px solid #E8FF00",
+              border: "1px solid var(--accent)",
               transition: "all 0.3s ease"
             }}
             onMouseEnter={(e) => {
               e.currentTarget.style.backgroundColor = "transparent";
-              e.currentTarget.style.color = "#E8FF00";
+              e.currentTarget.style.color = "var(--accent)";
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.backgroundColor = "#E8FF00";
-              e.currentTarget.style.color = "#111111";
+              e.currentTarget.style.backgroundColor = "var(--accent)";
+              e.currentTarget.style.color = "var(--bg-surface)";
             }}
           >
             VISIT GITHUB
-          </a>
-        </motion.div>
+          </motion.a>
+        </SectionHeading>
 
         {/* Epic Feature Grid */}
+        <VelocitySkew intensity={0.035} maxSkew={1.2}>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {features.map((feature, idx) => (
             <motion.div
@@ -132,12 +134,13 @@ export default function GithubInfoSection() {
               custom={idx}
               variants={cardVariants}
               initial="hidden"
-              animate={isInView ? "visible" : "hidden"}
+              whileInView="visible"
+              viewport={VIEWPORT_ONCE}
               whileHover="hover"
               style={{ 
-                backgroundColor: "#111111", 
-                border: "2px solid #333333",
-                boxShadow: "4px 4px 0px #333333",
+                backgroundColor: "var(--bg-surface)", 
+                border: "2px solid var(--border-strong)",
+                boxShadow: "4px 4px 0px var(--border-strong)",
                 padding: "40px",
                 display: "flex",
                 flexDirection: "column",
@@ -151,29 +154,30 @@ export default function GithubInfoSection() {
                 style={{ 
                   width: "56px", 
                   height: "56px", 
-                  backgroundColor: "#0A0A0A", 
-                  border: "1px solid #333333",
+                  backgroundColor: "var(--bg-base)", 
+                  border: "1px solid var(--border-strong)",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
                   transition: "border-color 0.3s ease"
                 }}
-                className="group-hover:border-[#E8FF00]"
+                className="group-hover:border-[var(--accent)]"
               >
-                <feature.icon size={28} color="#E8FF00" />
+                <feature.icon size={28} color="var(--accent)" />
               </div>
               
               <div>
-                <h3 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: "24px", color: "#F0F0F0", marginBottom: "12px", fontWeight: 700 }}>
+                <h3 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: "24px", color: "var(--text-primary)", marginBottom: "12px", fontWeight: 700 }}>
                   {feature.name}
                 </h3>
-                <p style={{ fontFamily: "'Montserrat', sans-serif", fontSize: "15px", color: "#A0A0A0", lineHeight: 1.6 }}>
+                <p style={{ fontFamily: "'Montserrat', sans-serif", fontSize: "15px", color: "var(--text-secondary)", lineHeight: 1.6 }}>
                   {feature.description}
                 </p>
               </div>
             </motion.div>
           ))}
         </div>
+        </VelocitySkew>
       </div>
     </section>
   );

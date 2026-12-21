@@ -5,12 +5,12 @@ import { useEffect, useRef, useState } from "react";
  * Canvas-based animated background — "Binary Cube Matrix" style.
  *
  * Renders:
- * 1. Falling binary digits (0/1) in a matrix-rain pattern using #E8FF00 at low opacity
+ * 1. Falling binary digits (0/1) in a matrix-rain pattern using var(--accent) at low opacity
  * 2. Floating wireframe cubes that slowly rotate and drift
  * 3. Subtle radial glow effects
  *
  * All rendered on a <canvas> for smooth 60fps performance.
- * Blends seamlessly into the #0A0A0A background.
+ * Blends seamlessly into the var(--bg-base) background.
  */
 
 interface Cube {
@@ -84,11 +84,11 @@ export default function AnimatedHeroBackground() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       w = canvas.parentElement?.clientWidth || window.innerWidth;
       h = canvas.parentElement?.clientHeight || window.innerHeight;
-      canvas.width = w * dpr;
-      canvas.height = h * dpr;
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
       canvas.style.width = `${w}px`;
       canvas.style.height = `${h}px`;
-      ctx.scale(dpr, dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
 
     resize();
@@ -153,10 +153,41 @@ export default function AnimatedHeroBackground() {
       [0, 4], [1, 5], [2, 6], [3, 7], // connecting edges
     ];
 
-    // ── Animation loop ──
+    // ── Animation loop with IntersectionObserver visibility gating ──
     let lastTime = performance.now();
+    let isVisible = true;
+    let running = false;
+
+    const startLoop = () => {
+      if (running || !isVisible || document.hidden) return;
+      running = true;
+      lastTime = performance.now();
+      animFrameRef.current = requestAnimationFrame(animate);
+    };
+
+    const stopLoop = () => {
+      running = false;
+      cancelAnimationFrame(animFrameRef.current);
+    };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting;
+        if (isVisible) startLoop();
+        else stopLoop();
+      },
+      { threshold: 0.01 }
+    );
+    observer.observe(canvas);
+
+    const onVisChange = () => {
+      if (document.hidden) stopLoop();
+      else startLoop();
+    };
+    document.addEventListener("visibilitychange", onVisChange);
 
     const animate = (time: number) => {
+      if (!running) return;
       const dt = Math.min((time - lastTime) / 16.67, 3); // normalized to ~60fps
       lastTime = time;
 
@@ -280,10 +311,12 @@ export default function AnimatedHeroBackground() {
       animFrameRef.current = requestAnimationFrame(animate);
     };
 
-    animFrameRef.current = requestAnimationFrame(animate);
+    startLoop();
 
     return () => {
-      cancelAnimationFrame(animFrameRef.current);
+      stopLoop();
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", onVisChange);
       window.removeEventListener("resize", resize);
     };
   }, []);

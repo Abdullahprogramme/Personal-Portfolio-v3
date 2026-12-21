@@ -1,7 +1,8 @@
-import { motion, useInView } from "motion/react";
+import { motion, useScroll, useSpring, useTransform } from "motion/react";
 import { useRef, useState } from "react";
 import type { EducationItem } from "../../data/education";
 import type { ExperienceItem } from "../../data/experience";
+import { EASE_EXPO, VIEWPORT_ONCE } from "./ScrollPrimitives";
 
 export type TimelineType = "education" | "experience";
 
@@ -12,7 +13,17 @@ export interface TimelineProps {
 
 export default function Timeline({ type, items }: TimelineProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const isInView = useInView(containerRef, { once: true, amount: 0.1 });
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ["start 80%", "end 55%"],
+  });
+
+  const lineScale = useSpring(scrollYProgress, {
+    stiffness: 110,
+    damping: 26,
+    mass: 0.35,
+  });
+  const tipTop = useTransform(lineScale, [0, 1], ["0%", "100%"]);
 
   return (
     <div 
@@ -25,19 +36,50 @@ export default function Timeline({ type, items }: TimelineProps) {
         gap: "48px" 
       }}
     >
-      {/* Vertical line */}
-      <motion.div
-        initial={{ scaleY: 0 }}
-        animate={isInView ? { scaleY: 1 } : { scaleY: 0 }}
-        transition={{ duration: 1.0, ease: "easeInOut" }}
+      {/* Static track line */}
+      <div
+        aria-hidden="true"
         style={{
           position: "absolute",
           left: 0,
           top: 0,
           bottom: 0,
           width: "2px",
-          backgroundColor: "#222222",
-          transformOrigin: "top",
+          backgroundColor: "var(--bg-box-track)",
+        }}
+      />
+
+      {/* Scroll-linked drawing neon progress line */}
+      <motion.div
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          left: 0,
+          top: 0,
+          bottom: 0,
+          width: "2px",
+          background: "linear-gradient(180deg, rgba(232,255,0,0.4) 0%, var(--accent) 100%)",
+          boxShadow: "0 0 12px rgba(232, 255, 0, 0.35)",
+          transformOrigin: "top center",
+          scaleY: lineScale,
+          willChange: "transform",
+        }}
+      />
+
+      {/* Glowing scroll head riding the active line */}
+      <motion.div
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          left: "-4px",
+          top: tipTop,
+          width: "10px",
+          height: "10px",
+          backgroundColor: "var(--accent)",
+          boxShadow: "0 0 14px rgba(232, 255, 0, 0.85)",
+          transform: "translateY(-50%)",
+          willChange: "top",
+          pointerEvents: "none",
         }}
       />
       
@@ -47,46 +89,49 @@ export default function Timeline({ type, items }: TimelineProps) {
           item={item} 
           index={index} 
           type={type} 
-          containerInView={isInView} 
         />
       ))}
     </div>
   );
 }
 
-function TimelineEntry({ item, index, type, containerInView }: { item: any; index: number; type: TimelineType; containerInView: boolean }) {
+function TimelineEntry({ item, index, type }: { item: any; index: number; type: TimelineType }) {
   const isEducation = type === "education";
   const [isHovered, setIsHovered] = useState(false);
   
   return (
     <motion.div
-      initial={{ opacity: 0, x: 40 }}
-      animate={containerInView ? { opacity: 1, x: 0 } : {}}
-      transition={{ duration: 0.5, delay: index * 0.2, ease: "easeOut" }}
+      initial={{ opacity: 0, x: 44, y: 12 }}
+      whileInView={{ opacity: 1, x: 0, y: 0 }}
+      viewport={VIEWPORT_ONCE}
+      transition={{ duration: 0.78, delay: Math.min(index * 0.08, 0.24), ease: EASE_EXPO }}
       style={{
         position: "relative",
-        backgroundColor: "#111111",
+        backgroundColor: "var(--bg-surface)",
         border: "2px solid",
-        borderColor: isHovered ? "#E8FF00" : "#333333",
-        boxShadow: isHovered ? "6px 6px 0px #E8FF00" : "4px 4px 0px #333333",
+        borderColor: isHovered ? "var(--accent)" : "var(--border-strong)",
+        boxShadow: isHovered ? "6px 6px 0px var(--accent)" : "4px 4px 0px var(--border-strong)",
         padding: "clamp(20px, 4vw, 32px)",
-        transition: "border-color 0.2s ease, box-shadow 0.2s ease",
+        transition: "border-color 0.25s ease, box-shadow 0.25s ease",
+        willChange: "transform, opacity",
       }}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
       {/* Timeline Node (Square) */}
       <motion.div
-        initial={{ scale: 0 }}
-        animate={containerInView ? { scale: 1 } : {}}
-        transition={{ duration: 0.3, delay: index * 0.2 + 0.1, ease: "backOut" }}
+        initial={{ scale: 0, rotate: 45 }}
+        whileInView={{ scale: 1, rotate: 0 }}
+        viewport={VIEWPORT_ONCE}
+        transition={{ duration: 0.5, delay: Math.min(index * 0.08, 0.24) + 0.12, ease: EASE_EXPO }}
         style={{
           position: "absolute",
-          left: "calc(-32px - 7px)", // -paddingLeft of container (32px) - half width of square (6px) + half line width (1px)
+          left: "calc(-32px - 7px)",
           top: "32px",
           width: "12px",
           height: "12px",
-          backgroundColor: "#E8FF00",
+          backgroundColor: isHovered ? "var(--text-primary)" : "var(--accent)",
+          transition: "background-color 0.2s ease",
         }}
       />
 
@@ -98,7 +143,7 @@ function TimelineEntry({ item, index, type, containerInView }: { item: any; inde
             style={{
               fontFamily: "'JetBrains Mono', monospace",
               fontSize: "12px",
-              color: "#E8FF00",
+              color: "var(--accent)",
               marginBottom: "8px",
             }}
           >
@@ -112,7 +157,7 @@ function TimelineEntry({ item, index, type, containerInView }: { item: any; inde
                   fontFamily: "'Space Grotesk', sans-serif",
                   fontWeight: 700,
                   fontSize: "24px",
-                  color: isEducation ? "#F0F0F0" : "#E8FF00",
+                  color: isEducation ? "var(--text-primary)" : "var(--accent)",
                   lineHeight: 1.2,
                   marginBottom: "4px",
                 }}
@@ -123,7 +168,7 @@ function TimelineEntry({ item, index, type, containerInView }: { item: any; inde
                 style={{
                   fontFamily: "'Montserrat', sans-serif",
                   fontSize: isEducation ? "14px" : "18px",
-                  color: "#A0A0A0",
+                  color: "var(--text-secondary)",
                 }}
               >
                 {isEducation ? item.institution : item.company}
@@ -142,7 +187,7 @@ function TimelineEntry({ item, index, type, containerInView }: { item: any; inde
             style={{
               fontFamily: "'Montserrat', sans-serif",
               fontSize: "14px",
-              color: "#555555",
+              color: "var(--text-muted)",
             }}
           >
             {item.gpa}
@@ -152,7 +197,7 @@ function TimelineEntry({ item, index, type, containerInView }: { item: any; inde
             style={{
               fontFamily: "'Montserrat', sans-serif",
               fontSize: "14px",
-              color: "#A0A0A0",
+              color: "var(--text-secondary)",
               margin: 0,
               paddingLeft: "20px",
               display: "flex",
@@ -174,9 +219,9 @@ function TimelineEntry({ item, index, type, containerInView }: { item: any; inde
               style={{
                 fontFamily: "'JetBrains Mono', monospace",
                 fontSize: "12px",
-                backgroundColor: "#111111",
-                border: "1px solid #333333",
-                color: "#A0A0A0",
+                backgroundColor: "var(--bg-surface)",
+                border: "1px solid var(--border-strong)",
+                color: "var(--text-secondary)",
                 padding: "4px 10px",
               }}
             >
@@ -197,11 +242,11 @@ function Badge({ text }: { text: string }) {
       style={{
         fontFamily: "'JetBrains Mono', monospace",
         fontSize: "12px",
-        backgroundColor: "#0A0A0A",
+        backgroundColor: "var(--bg-base)",
         border: "2px solid",
-        borderColor: pulse ? "rgba(232, 255, 0, 0.5)" : "#E8FF00",
-        boxShadow: "2px 2px 0px #E8FF00",
-        color: "#E8FF00",
+        borderColor: pulse ? "rgba(232, 255, 0, 0.5)" : "var(--accent)",
+        boxShadow: "2px 2px 0px var(--accent)",
+        color: "var(--accent)",
         padding: "2px 8px",
         transition: "border-color 0.15s ease",
         cursor: "default",

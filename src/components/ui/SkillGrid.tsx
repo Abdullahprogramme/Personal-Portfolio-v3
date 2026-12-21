@@ -1,6 +1,7 @@
 import { motion, AnimatePresence } from "motion/react";
 import { useState } from "react";
 import { SKILL_CATEGORIES, type SkillItem } from "../../data/skills";
+import { EASE_EXPO } from "./ScrollPrimitives";
 
 /**
  * SkillGrid.tsx
@@ -19,16 +20,16 @@ function SkillBox({ skill, index }: { skill: SkillItem; index: number }) {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: 10, scale: 0.98 }}
-      transition={{ duration: 0.35, delay: index * 0.03, ease: "easeOut" }}
+      transition={{ duration: 0.5, delay: Math.min(index * 0.025, 0.28), ease: EASE_EXPO }}
       whileHover={{ scale: 1.06, y: -4 }}
       whileTap={{ scale: 0.97 }}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       style={{
-        backgroundColor: "#111111",
+        backgroundColor: "var(--bg-surface)",
         border: "2px solid",
-        borderColor: isHovered ? "#E8FF00" : "#333333",
-        boxShadow: isHovered ? "6px 6px 0px #E8FF00" : "2px 2px 0px #333333",
+        borderColor: isHovered ? "var(--accent)" : "var(--border-strong)",
+        boxShadow: isHovered ? "6px 6px 0px var(--accent)" : "2px 2px 0px var(--border-strong)",
         padding: "0",
         display: "flex",
         flexDirection: "column",
@@ -51,7 +52,7 @@ function SkillBox({ skill, index }: { skill: SkillItem; index: number }) {
         style={{
           position: "absolute",
           inset: 0,
-          background: "radial-gradient(circle at center, #E8FF00 0%, transparent 70%)",
+          background: "radial-gradient(circle at center, var(--accent) 0%, transparent 70%)",
           pointerEvents: "none",
         }}
       />
@@ -60,7 +61,7 @@ function SkillBox({ skill, index }: { skill: SkillItem; index: number }) {
       <motion.div
         animate={{
           y: isHovered ? -6 : 0,
-          color: isHovered ? "#E8FF00" : "#A0A0A0",
+          color: isHovered ? "var(--accent)" : "var(--text-secondary)",
         }}
         transition={{ duration: 0.25, ease: "easeOut" }}
         style={{
@@ -86,7 +87,7 @@ function SkillBox({ skill, index }: { skill: SkillItem; index: number }) {
           zIndex: 2,
           fontFamily: "'JetBrains Mono', monospace",
           fontSize: "10px",
-          color: "#E8FF00",
+          color: "var(--accent)",
           textTransform: "uppercase",
           letterSpacing: "0.08em",
           marginTop: "8px",
@@ -135,10 +136,10 @@ export default function SkillGrid() {
                 textTransform: "uppercase",
                 letterSpacing: "0.1em",
                 padding: "8px 16px",
-                border: isActive ? "2px solid #E8FF00" : "2px solid #333333",
-                boxShadow: isActive ? "4px 4px 0px #E8FF00" : "4px 4px 0px #333333",
-                backgroundColor: isActive ? "#E8FF00" : "#111111",
-                color: isActive ? "#0A0A0A" : "#555555",
+                border: isActive ? "2px solid var(--accent)" : "2px solid var(--border-strong)",
+                boxShadow: isActive ? "4px 4px 0px var(--accent)" : "4px 4px 0px var(--border-strong)",
+                backgroundColor: isActive ? "var(--accent)" : "var(--bg-surface)",
+                color: isActive ? "var(--bg-base)" : "var(--text-muted)",
                 cursor: "pointer",
                 position: "relative",
                 transition: "background-color 0.2s, color 0.2s, border-color 0.2s",

@@ -1,8 +1,14 @@
-import { motion, useInView, useMotionValue, animate } from "motion/react";
+import { motion, useInView } from "motion/react";
 import { useRef, useEffect, useState } from "react";
 import { FiBookOpen, FiCode, FiMapPin, FiClock } from "react-icons/fi";
 import { FaComputer } from "react-icons/fa6";
 import AnimatedLightningBackground from "../ui/AnimatedLightningBackground";
+import {
+  EASE_EXPO,
+  VIEWPORT_ONCE,
+  ScrollRule,
+  ScrollParallax,
+} from "../ui/ScrollPrimitives";
 
 /**
  * AboutSection.tsx
@@ -55,22 +61,22 @@ function LiveStatus() {
   }, []);
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "12px", borderTop: "1px solid #222222", paddingTop: "24px", marginTop: "24px" }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: "12px", borderTop: "1px solid var(--border-default)", paddingTop: "24px", marginTop: "24px" }}>
       <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
         <motion.div 
           animate={{ opacity: [1, 0.4, 1] }} 
           transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-          style={{ width: "8px", height: "8px", backgroundColor: "#39FF14", borderRadius: "50%", boxShadow: "0 0 8px rgba(57, 255, 20, 0.4)" }}
+          style={{ width: "8px", height: "8px", backgroundColor: "var(--success)", borderRadius: "50%", boxShadow: "0 0 8px rgba(57, 255, 20, 0.4)" }}
         />
-        <span style={{ fontFamily: "'Montserrat', sans-serif", fontSize: "13px", color: "#F0F0F0", fontWeight: 500 }}>Available for frontend jobs</span>
+        <span style={{ fontFamily: "'Montserrat', sans-serif", fontSize: "13px", color: "var(--text-primary)", fontWeight: 500 }}>Available for frontend jobs</span>
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-        <FiMapPin size={14} color="#A0A0A0" />
-        <span style={{ fontFamily: "'Montserrat', sans-serif", fontSize: "13px", color: "#A0A0A0" }}>Karachi, Pakistan</span>
+        <FiMapPin size={14} color="var(--text-secondary)" />
+        <span style={{ fontFamily: "'Montserrat', sans-serif", fontSize: "13px", color: "var(--text-secondary)" }}>Karachi, Pakistan</span>
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-        <FiClock size={14} color="#A0A0A0" />
-        <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "13px", color: "#E8FF00" }}>{time} (PKT)</span>
+        <FiClock size={14} color="var(--text-secondary)" />
+        <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "13px", color: "var(--accent)" }}>{time} (PKT)</span>
       </div>
     </div>
   );
@@ -83,14 +89,14 @@ function PhilosophyTags() {
       {tags.map((tag) => (
         <motion.div
           key={tag}
-          whileHover={{ y: -2, borderColor: "#E8FF00", color: "#E8FF00" }}
+          whileHover={{ y: -2, borderColor: "var(--accent)", color: "var(--accent)" }}
           style={{
             padding: "8px 12px",
-            border: "1px solid #333333",
-            backgroundColor: "#0A0A0A",
+            border: "1px solid var(--border-strong)",
+            backgroundColor: "var(--bg-base)",
             fontFamily: "'JetBrains Mono', monospace",
             fontSize: "11px",
-            color: "#A0A0A0",
+            color: "var(--text-secondary)",
             cursor: "default",
             transition: "color 0.2s ease, border-color 0.2s ease"
           }}
@@ -112,31 +118,31 @@ type OutputToken = {
 const TERMINAL_COMMAND = "> cat developer.json";
 
 const OUTPUT_TOKENS: OutputToken[] = [
-  { text: "{\n", color: "#555555" },
-  { text: '  "name"', color: "#A0A0A0" },
-  { text: ":", color: "#555555" },
-  { text: ' "Abdullah Tariq"', color: "#E8FF00" },
-  { text: ",\n", color: "#555555" },
-  { text: '  "role"', color: "#A0A0A0" },
-  { text: ":", color: "#555555" },
-  { text: ' "Full Stack Developer"', color: "#E8FF00" },
-  { text: ",\n", color: "#555555" },
-  { text: '  "focus"', color: "#A0A0A0" },
-  { text: ":", color: "#555555" },
-  { text: " [\n", color: "#555555" },
-  { text: '    "Next.js"', color: "#E8FF00" },
-  { text: ", ", color: "#555555" },
-  { text: '"TypeScript"', color: "#E8FF00" },
-  { text: ", ", color: "#555555" },
-  { text: '"Python"', color: "#E8FF00" },
-  { text: "\n", color: "#555555" },
-  { text: "  ]", color: "#555555" },
-  { text: ",\n", color: "#555555" },
-  { text: '  "hobby"', color: "#A0A0A0" },
-  { text: ":", color: "#555555" },
-  { text: ' "Algorithms, Coding, Table Tennis"', color: "#E8FF00" },
-  { text: "\n", color: "#555555" },
-  { text: "}", color: "#555555" },
+  { text: "{\n", color: "var(--text-muted)" },
+  { text: '  "name"', color: "var(--text-secondary)" },
+  { text: ":", color: "var(--text-muted)" },
+  { text: ' "Abdullah Tariq"', color: "var(--accent)" },
+  { text: ",\n", color: "var(--text-muted)" },
+  { text: '  "role"', color: "var(--text-secondary)" },
+  { text: ":", color: "var(--text-muted)" },
+  { text: ' "Full Stack Developer"', color: "var(--accent)" },
+  { text: ",\n", color: "var(--text-muted)" },
+  { text: '  "focus"', color: "var(--text-secondary)" },
+  { text: ":", color: "var(--text-muted)" },
+  { text: " [\n", color: "var(--text-muted)" },
+  { text: '    "Next.js"', color: "var(--accent)" },
+  { text: ", ", color: "var(--text-muted)" },
+  { text: '"TypeScript"', color: "var(--accent)" },
+  { text: ", ", color: "var(--text-muted)" },
+  { text: '"Python"', color: "var(--accent)" },
+  { text: "\n", color: "var(--text-muted)" },
+  { text: "  ]", color: "var(--text-muted)" },
+  { text: ",\n", color: "var(--text-muted)" },
+  { text: '  "hobby"', color: "var(--text-secondary)" },
+  { text: ":", color: "var(--text-muted)" },
+  { text: ' "Algorithms, Coding, Table Tennis"', color: "var(--accent)" },
+  { text: "\n", color: "var(--text-muted)" },
+  { text: "}", color: "var(--text-muted)" },
 ];
 
 function TerminalCursor() {
@@ -144,7 +150,7 @@ function TerminalCursor() {
     <motion.span
       animate={{ opacity: [1, 0, 1] }}
       transition={{ duration: 0.8, repeat: Infinity }}
-      style={{ color: "#E8FF00", marginLeft: "4px" }}
+      style={{ color: "var(--accent)", marginLeft: "4px" }}
     >
       █
     </motion.span>
@@ -218,8 +224,8 @@ function TerminalBlock({ inView }: { inView: boolean }) {
   return (
     <div
       style={{
-        backgroundColor: "#0A0A0A",
-        border: "1px solid #222222",
+        backgroundColor: "var(--bg-base)",
+        border: "1px solid var(--border-default)",
         padding: "clamp(16px, 2vw, 24px)",
         overflow: "hidden",
         minHeight: "220px",
@@ -231,12 +237,12 @@ function TerminalBlock({ inView }: { inView: boolean }) {
       <div style={{ 
         display: "flex", 
         justifyContent: "space-between",
-        borderBottom: "1px solid #222222", 
+        borderBottom: "1px solid var(--border-default)", 
         paddingBottom: "12px",
         marginBottom: "16px" 
       }}>
-        <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "10px", color: "#555555" }}>TERMINAL</span>
-        <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "10px", color: "#555555" }}>bash</span>
+        <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "10px", color: "var(--text-muted)" }}>TERMINAL</span>
+        <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "10px", color: "var(--text-muted)" }}>bash</span>
       </div>
 
       <pre
@@ -249,14 +255,14 @@ function TerminalBlock({ inView }: { inView: boolean }) {
         }}
       >
         {/* Command */}
-        <div style={{ color: "#F0F0F0" }}>
+        <div style={{ color: "var(--text-primary)" }}>
           {typedCommand}
           {step === "command" && <TerminalCursor />}
         </div>
 
         {/* Executing */}
         {step === "executing" && (
-          <div style={{ marginTop: "12px", color: "#555555" }}>
+          <div style={{ marginTop: "12px", color: "var(--text-muted)" }}>
             {`... executing${executingDots}`}
           </div>
         )}
@@ -265,7 +271,7 @@ function TerminalBlock({ inView }: { inView: boolean }) {
         {(step === "output" || step === "done") && (
           <div style={{ marginTop: "12px" }}>
             {OUTPUT_TOKENS.slice(0, visibleTokenCount).map((token, index) => (
-              <span key={index} style={{ color: token.color ?? "#A0A0A0" }}>
+              <span key={index} style={{ color: token.color ?? "var(--text-secondary)" }}>
                 {token.text}
               </span>
             ))}
@@ -277,7 +283,7 @@ function TerminalBlock({ inView }: { inView: boolean }) {
           <>
             <br />
             <br />
-            <div style={{ color: "#F0F0F0" }}>
+            <div style={{ color: "var(--text-primary)" }}>
               {"> "}
               <TerminalCursor />
             </div>
@@ -299,7 +305,7 @@ export default function AboutSection() {
       id="about"
       ref={sectionRef}
       style={{
-        backgroundColor: "#0A0A0A",
+        backgroundColor: "var(--bg-base)",
         padding: "clamp(64px, 8vw, 96px) clamp(16px, 5vw, 40px)",
         minHeight: "200px",
         position: "relative",
@@ -316,18 +322,27 @@ export default function AboutSection() {
           marginRight: "auto",
         }}
       >
+        <ScrollRule style={{ marginBottom: "48px" }} />
         {/* Section Label */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.5, ease: "easeOut" }}
+          initial={{ opacity: 0, x: -16 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={VIEWPORT_ONCE}
+          transition={{ duration: 0.65, ease: EASE_EXPO }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "24px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "24px" }}>
+            <motion.span
+              initial={{ scaleX: 0 }}
+              whileInView={{ scaleX: 1 }}
+              viewport={VIEWPORT_ONCE}
+              transition={{ duration: 0.75, ease: EASE_EXPO }}
+              style={{ display: "inline-block", width: "28px", height: "1px", backgroundColor: "var(--accent)", transformOrigin: "left" }}
+            />
             <span
               style={{
                 fontFamily: "'JetBrains Mono', monospace",
                 fontSize: "12px",
-                color: "#E8FF00",
+                color: "var(--accent)",
                 textTransform: "uppercase",
                 letterSpacing: "0.2em",
               }}
@@ -338,7 +353,7 @@ export default function AboutSection() {
               style={{
                 fontFamily: "'JetBrains Mono', monospace",
                 fontSize: "12px",
-                color: "#555555",
+                color: "var(--text-muted)",
                 letterSpacing: "0.2em",
               }}
             >
@@ -348,7 +363,7 @@ export default function AboutSection() {
               style={{
                 fontFamily: "'JetBrains Mono', monospace",
                 fontSize: "12px",
-                color: "#555555",
+                color: "var(--text-muted)",
                 textTransform: "uppercase",
                 letterSpacing: "0.2em",
               }}
@@ -358,7 +373,7 @@ export default function AboutSection() {
           </div>
         </motion.div>
 
-        {/* 2-Column Grid */}
+        {/* 2-Column Grid with subtle opposing scroll parallax */}
         <div
           style={{
             display: "grid",
@@ -368,24 +383,27 @@ export default function AboutSection() {
           className="about-grid"
         >
           {/* ── Left Box (Text + Stats) ── */}
-          <motion.div
-            initial={{ opacity: 0, x: -40 }}
-            animate={isInView ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 0.6, ease: [0.25, 0.1, 0.25, 1] }}
-            style={{
-              backgroundColor: "#111111",
-              border: "1px solid #222222",
-              padding: "clamp(20px, 4vw, 32px)",
-              transition: "border-color 0.2s ease",
-            }}
-            whileHover={{ borderColor: "#E8FF00" }}
-          >
+          <ScrollParallax offset={18}>
+            <motion.div
+              initial={{ opacity: 0, x: -40, clipPath: "inset(0% 0% 10% 0%)" }}
+              whileInView={{ opacity: 1, x: 0, clipPath: "inset(0% 0% 0% 0%)" }}
+              viewport={VIEWPORT_ONCE}
+              transition={{ duration: 0.85, ease: EASE_EXPO }}
+              style={{
+                backgroundColor: "var(--bg-surface)",
+                border: "1px solid var(--border-default)",
+                padding: "clamp(20px, 4vw, 32px)",
+                transition: "border-color 0.2s ease",
+                height: "100%",
+              }}
+              whileHover={{ borderColor: "var(--accent)" }}
+            >
             <h2
               style={{
                 fontFamily: "'Space Grotesk', sans-serif",
                 fontWeight: 700,
                 fontSize: "clamp(28px, 4vw, 36px)",
-                color: "#F0F0F0",
+                color: "var(--text-primary)",
                 lineHeight: 1.1,
                 marginBottom: "20px",
               }}
@@ -398,7 +416,7 @@ export default function AboutSection() {
                 style={{
                   fontFamily: "'Montserrat', sans-serif",
                   fontSize: "clamp(13px, 1.5vw, 16px)",
-                  color: "#A0A0A0",
+                  color: "var(--text-secondary)",
                   lineHeight: 1.7,
                   margin: 0,
                 }}
@@ -411,7 +429,7 @@ export default function AboutSection() {
                 style={{
                   fontFamily: "'Montserrat', sans-serif",
                   fontSize: "clamp(13px, 1.5vw, 16px)",
-                  color: "#A0A0A0",
+                  color: "var(--text-secondary)",
                   lineHeight: 1.7,
                   margin: 0,
                 }}
@@ -423,7 +441,7 @@ export default function AboutSection() {
                 style={{
                   fontFamily: "'Montserrat', sans-serif",
                   fontSize: "clamp(13px, 1.5vw, 16px)",
-                  color: "#A0A0A0",
+                  color: "var(--text-secondary)",
                   lineHeight: 1.7,
                   margin: 0,
                 }}
@@ -437,28 +455,32 @@ export default function AboutSection() {
             {/* Live Status and Philosophy Tags */}
             <LiveStatus />
             <PhilosophyTags />
-          </motion.div>
+            </motion.div>
+          </ScrollParallax>
 
           {/* ── Right Box (ASCII + Currently) ── */}
-          <motion.div
-            initial={{ opacity: 0, x: 40 }}
-            animate={isInView ? { opacity: 1, x: 0 } : {}}
-            transition={{
-              duration: 0.6,
-              delay: 0.15,
-              ease: [0.25, 0.1, 0.25, 1],
-            }}
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              gap: "16px",
-            }}
-          >
+          <ScrollParallax offset={-18}>
+            <motion.div
+              initial={{ opacity: 0, x: 40, clipPath: "inset(0% 0% 10% 0%)" }}
+              whileInView={{ opacity: 1, x: 0, clipPath: "inset(0% 0% 0% 0%)" }}
+              viewport={VIEWPORT_ONCE}
+              transition={{
+                duration: 0.85,
+                delay: 0.12,
+                ease: EASE_EXPO,
+              }}
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: "16px",
+                height: "100%",
+              }}
+            >
             {/* Top inner box — Interactive Terminal */}
             <div
               style={{
-                backgroundColor: "#111111",
-                border: "1px solid #222222",
+                backgroundColor: "var(--bg-surface)",
+                border: "1px solid var(--border-default)",
                 padding: "clamp(16px, 3vw, 24px)",
                 transition: "border-color 0.2s ease",
                 flex: 1,
@@ -470,8 +492,8 @@ export default function AboutSection() {
             {/* Bottom inner box — Currently info */}
             <div
               style={{
-                backgroundColor: "#111111",
-                border: "1px solid #222222",
+                backgroundColor: "var(--bg-surface)",
+                border: "1px solid var(--border-default)",
                 padding: "clamp(16px, 3vw, 24px)",
                 transition: "border-color 0.2s ease",
               }}
@@ -495,14 +517,14 @@ export default function AboutSection() {
                   >
                     <item.icon
                       size={16}
-                      style={{ color: "#555555", flexShrink: 0 }}
+                      style={{ color: "var(--text-muted)", flexShrink: 0 }}
                     />
                     <div style={{ minWidth: 0 }}>
                       <div
                         style={{
                           fontFamily: "'Montserrat', sans-serif",
                           fontSize: "11px",
-                          color: "#555555",
+                          color: "var(--text-muted)",
                           textTransform: "uppercase",
                           letterSpacing: "0.1em",
                         }}
@@ -513,7 +535,7 @@ export default function AboutSection() {
                         style={{
                           fontFamily: "'Montserrat', sans-serif",
                           fontSize: "13px",
-                          color: "#F0F0F0",
+                          color: "var(--text-primary)",
                           marginTop: "2px",
                           whiteSpace: "nowrap",
                           overflow: "hidden",
@@ -527,7 +549,8 @@ export default function AboutSection() {
                 ))}
               </div>
             </div>
-          </motion.div>
+            </motion.div>
+          </ScrollParallax>
         </div>
       </div>
 

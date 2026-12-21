@@ -1,6 +1,8 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { HiOutlineMenuAlt3, HiOutlineX } from "react-icons/hi";
+import { getLenis, scrollToTarget, subscribeLenisScroll } from "../../lib/lenis";
+import { ScrollProgressBar, EASE_EXPO } from "../ui/ScrollPrimitives";
 
 /**
  * NavBar.tsx
@@ -20,22 +22,42 @@ export default function NavBar() {
   const [activeLink, setActiveLink] = useState<string>("#about");
   const [scrolled, setScrolled] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const progressTextRef = useRef<HTMLSpanElement>(null);
 
-  // Lock body scroll when drawer is open
+  // Lock body & Lenis scroll when drawer is open
   useEffect(() => {
+    const lenis = getLenis();
     if (drawerOpen) {
       document.body.style.overflow = "hidden";
+      lenis?.stop();
     } else {
       document.body.style.overflow = "";
+      lenis?.start();
     }
-    return () => { document.body.style.overflow = ""; };
+    return () => {
+      document.body.style.overflow = "";
+      getLenis()?.start();
+    };
   }, [drawerOpen]);
 
-  // Scroll detection
+  // Scroll detection + zero-rerender percentage readout synced to Lenis
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 100);
+    const onScroll = () => setScrolled(window.scrollY > 80);
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+
+    const unsub = subscribeLenisScroll(({ progress, scroll }) => {
+      setScrolled(scroll > 80);
+      if (progressTextRef.current) {
+        const pct = Math.round(Math.max(0, Math.min(1, progress)) * 100);
+        progressTextRef.current.textContent = `${pct.toString().padStart(2, "0")}%`;
+      }
+    });
+
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      unsub();
+    };
   }, []);
 
   // Active section tracking
@@ -61,8 +83,9 @@ export default function NavBar() {
   const handleNavClick = useCallback((href: string) => {
     setActiveLink(href);
     setDrawerOpen(false);
-    const el = document.querySelector(href);
-    if (el) el.scrollIntoView({ behavior: "smooth" });
+    // Resume Lenis before scrolling in case mobile drawer was open
+    getLenis()?.start();
+    scrollToTarget(href, { offset: -56, duration: 1.25 });
   }, []);
 
   return (
@@ -71,17 +94,17 @@ export default function NavBar() {
       <motion.nav
         initial={{ y: -72, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.5, ease: "easeOut" }}
+        transition={{ duration: 0.7, ease: EASE_EXPO }}
         style={{
           position: "fixed",
           top: 0,
           left: 0,
           right: 0,
           zIndex: 50,
-          backgroundColor: scrolled ? "rgba(10, 10, 10, 0.95)" : "#0A0A0A",
-          backdropFilter: scrolled ? "blur(12px)" : "none",
-          borderBottom: `1px solid ${scrolled ? "#222222" : "transparent"}`,
-          transition: "background-color 0.3s, border-color 0.3s, backdrop-filter 0.3s",
+          backgroundColor: scrolled ? "rgba(10, 10, 10, 0.88)" : "rgba(10, 10, 10, 0.72)",
+          backdropFilter: scrolled ? "blur(16px) saturate(140%)" : "blur(6px)",
+          borderBottom: `1px solid ${scrolled ? "rgba(255, 255, 255, 0.08)" : "transparent"}`,
+          transition: "background-color 0.35s cubic-bezier(0.16,1,0.3,1), border-color 0.35s ease, backdrop-filter 0.35s ease",
         }}
       >
         <div
@@ -95,26 +118,48 @@ export default function NavBar() {
             justifyContent: "space-between",
           }}
         >
-          {/* Logo */}
-          <motion.a
-            href="#hero"
-            onClick={(e) => {
-              e.preventDefault();
-              window.scrollTo({ top: 0, behavior: "smooth" });
-            }}
-            style={{
-              fontFamily: "'JetBrains Mono', monospace",
-              fontSize: "16px",
-              fontWeight: 700,
-              color: "#F0F0F0",
-              textDecoration: "none",
-              letterSpacing: "-0.02em",
-            }}
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-          >
-            AT<span style={{ color: "#E8FF00" }}>.</span>
-          </motion.a>
+          {/* Logo + subtle scroll progress readout */}
+          <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
+            <motion.a
+              href="#hero"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollToTarget(0, { offset: 0, duration: 1.3 });
+              }}
+              style={{
+                fontFamily: "'JetBrains Mono', monospace",
+                fontSize: "16px",
+                fontWeight: 700,
+                color: "#F0F0F0",
+                textDecoration: "none",
+                letterSpacing: "-0.02em",
+              }}
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+            >
+              AT<span style={{ color: "#E8FF00" }}>.</span>
+            </motion.a>
+            <span
+              ref={progressTextRef}
+              aria-hidden="true"
+              className="hidden sm:inline-block"
+              style={{
+                fontFamily: "'JetBrains Mono', monospace",
+                fontSize: "10px",
+                letterSpacing: "0.14em",
+                color: "#E8FF00",
+                fontVariantNumeric: "tabular-nums",
+                opacity: scrolled ? 0.68 : 0,
+                transform: scrolled ? "translateX(0)" : "translateX(-6px)",
+                transition: "opacity 0.35s ease, transform 0.35s cubic-bezier(0.16,1,0.3,1)",
+                borderLeft: "1px solid rgba(255,255,255,0.12)",
+                paddingLeft: "12px",
+                userSelect: "none",
+              }}
+            >
+              00%
+            </span>
+          </div>
 
           {/* Desktop nav links */}
           <div className="hidden md:flex items-center gap-6">
@@ -228,6 +273,9 @@ export default function NavBar() {
             </AnimatePresence>
           </motion.button>
         </div>
+
+        {/* Lenis-synced razor-thin scroll progress bar */}
+        <ScrollProgressBar />
       </motion.nav>
 
       {/* ── Mobile Full-Screen Overlay ── */}
